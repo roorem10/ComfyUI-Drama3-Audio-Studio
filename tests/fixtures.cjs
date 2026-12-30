@@ -17,3 +17,32 @@ SaveAudio:node({audio:spec('AUDIO'),filename_prefix:spec('STRING','audio/ComfyUI
 function current(){const s=structuredClone(schema);return s;}
 function settings(){return {count:2,text:'<|speaker:0|> Hello.\n<|speaker:1|> Hi!',seed:12,shorten:true,voices:[{source:'clip',file:'studio/a.wav',transcriptMode:'auto',language:'auto'},{source:'clip',file:'studio/b.wav',transcriptMode:'auto',language:'auto'}],asr:{model_name:'qwen3_asr_0.6b_bf16.safetensors'},generation:{}};}
 module.exports={current,settings,node,spec};
+
+// Current native Drama 3 schemas with the nested save options from ComfyUI.
+function modern() {
+  const s = current();
+  const model = s.Drama3Loader.input.required;
+  model.model_name = ['COMBO', {options: [
+    'some_unrelated_model.safetensors', 'drama3_fp8experts_bf16.safetensors',
+    'drama3_int8experts_bf16.safetensors', 'drama3_w6a8experts_bf16.safetensors',
+    'drama3_w4a8experts_bf16.safetensors'
+  ]}];
+  model.pin_experts = spec('BOOLEAN', true);
+  const gen = s.Drama3Generate.input.required;
+  gen.max_frames = spec('INT', 0, {min: 0, max: 8192});
+  gen.voice_guidance = spec('FLOAT', 0, {min: 0, max: 3, step: 0.25});
+  gen.speakers[0].push('one take per line, hearing the line before');
+  s.Qwen3ASRLoader.input.required.model_name[0].unshift('qwen3_forced_aligner_0.6b_bf16.safetensors');
+  s.PreviewAny = node({source: spec('*')});
+  const option = (key, required) => ({key, inputs: {required}});
+  s.SaveAudioAdvanced = node({
+    ...s.SaveAudio.input.required,
+    format: ['COMFY_DYNAMICCOMBO_V3', {options: [
+      option('flac', {}),
+      option('mp3', {quality: ['COMBO', {options: ['V0', '128k', '320k'], default: 'V0'}]}),
+      option('opus', {quality: ['COMBO', {options: ['64k', '96k', '128k', '192k', '320k'], default: '128k'}]})
+    ]}]
+  });
+  return s;
+}
+module.exports.modern = modern;

@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.zip
+
+# Recordings, voice models, projects and local diagnostic exports
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+Drama3-*.json
+!examples/Drama3-Current.workflow.json

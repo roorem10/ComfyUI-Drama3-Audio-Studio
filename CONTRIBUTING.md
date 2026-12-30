@@ -1,50 +1,54 @@
 # Development and preservation
 
-The repository root is the installable ComfyUI add-on. Do not introduce a second nested `drama3_audio_studio` package when creating a public source ZIP.
-
-## Source layout
+The repository root doubles as the ComfyUI add-on. The release builder wraps that root in a single `drama3_audio_studio` folder.
 
 | Path | Purpose |
 | --- | --- |
-| `__init__.py` | Registers the Studio page and explicitly allowed assets with ComfyUI |
-| `extension/audio_studio.js` | Registers Extensions → Open Audio Studio |
-| `web/index.html`, `web/style.css`, `web/app.js` | Browser interface |
-| `web/graph.js` | Pure, schema-aware prompt compiler |
-| `examples/Audio_AI_TTS.workflow.json`, `web/workflow.json` | Original historical graph, preserved without conversion |
-| `docs/images/audio-studio.png` | Screenshot displayed in README |
-| `tests` | Graph tests and route integration checks |
-| `scripts` | Release validation and deterministic ZIP packaging |
+| `__init__.py` | Registers the Studio page and allowed web assets |
+| `extension/audio_studio.js` | Launches the Studio through the ComfyUI Extensions menu |
+| `web/` | Browser UI, project state and prompt compiler |
+| `examples/Drama3-Current.workflow.json` | Canvas example for the reviewed engine |
+| `examples/Audio_AI_TTS.workflow.json` and `web/workflow.json` | Historical workflow, preserved byte for byte |
+| `tests/` | Graph and route tests |
+| `scripts/` | Release validation and deterministic packaging |
+| `.github/workflows/checks.yml` | GitHub Actions checks |
 
-## Run checks
+## Run tests
 
-Only developers need Node.js. Use a recent Node.js supporting the built-in test runner (the checks were run on the version recorded in `RELEASE_CHECKS.md`). Python route tests need `aiohttp`; this is already a ComfyUI dependency. In a separate development environment, install it with your environment's `python -m pip install aiohttp`.
+Use a separate development environment with Python 3.12 and Node.js 24 to match CI. ComfyUI already provides `aiohttp` at runtime. No developer packages need to be installed into a running ComfyUI instance.
 
-From this repository's root, run:
-
-```bash
-node --test tests/graph.test.cjs
-python tests/routes.test.py
-python scripts/check_release.py
+```sh
+python -m pip install -r requirements-dev.txt
+node --test tests/*.test.cjs
+python -B tests/routes.test.py -v
+python -B scripts/check_release.py
+python -B scripts/build_release.py
 ```
 
-Do not run an arbitrary system Python to install packages into a Desktop-managed ComfyUI installation. Use its managed environment/terminal for engine work.
+The Studio checks workflow also checks JavaScript syntax and validates the extracted distribution. See [RELEASE_CHECKS.md](RELEASE_CHECKS.md) for the manual test plan.
 
-Tests cover the prompt graph and the add-on's actual HTTP route handlers with ComfyUI's registry stubbed. They do not load a model, benchmark a GPU, or prove voice resemblance. No fake speech generator or silent-audio demo server is shipped as the application.
+## Optional browser test
 
-## Create a release ZIP
+Use Node.js on your PATH and install Playwright in the same separate development environment.
 
-```bash
-python scripts/build_release.py
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -B tests/browser_smoke.py
 ```
 
-This validates release contents and writes a ZIP in `dist` with one top-level folder, `drama3_audio_studio`. The script also includes a SHA-256 manifest of every project file in the archive. It does not include model weights, personal recordings, browser settings, Git metadata, or local build caches.
+If Chromium is already available, set the `CHROMIUM` environment variable to the executable path and skip the browser installation. The test intercepts ComfyUI requests and uses an in-memory audio fixture. It runs without a GPU, live server or model weights.
 
-The release script packages only the explicit application/documentation/test paths maintained in its allowlist. Update that list deliberately when adding files. Runtime output belongs outside the repository.
+## Review source changes
 
-## Changes and compatibility
+Keep the page route `/drama3-audio-studio`, command `Drama3AudioStudio.Open` and manual transcript path available. Handle missing dependencies explicitly. Verify references before submission, preserve pending job IDs and leave other clients’ ComfyUI jobs alone. Remove private scripts, user paths and credentials from regression reports. Use synthetic test inputs and keep voice samples out of the repository.
 
-Keep the existing `/drama3-audio-studio` route and `Drama3AudioStudio.Open` command stable. Schema changes should fail with an explanation rather than silently send incorrect model inputs. Preserve the manual-transcript path so ASR remains optional. Do not send a global interrupt when cancelling one client's job.
+If a file joins or leaves the distribution, review the path list in `scripts/check_release.py`. Check version fields, credits, links and the source record. Once those changes are intentional, refresh the manifest and review the resulting diff.
 
-For a regression report, record exact ComfyUI, engine, PyTorch, and GPU/driver versions. Keep the upstream commit review date separate from real-world tested versions.
+```sh
+python -B scripts/build_release.py --update-manifest
+python -B scripts/check_release.py
+python -B scripts/build_release.py
+```
 
-Do not commit voice samples or raw diagnostics containing personal paths or tokens. The published screenshot was explicitly supplied for inclusion; additional screenshots need the contributor's permission.
+Keep `RELEASE_MANIFEST.json` under version control. It records the SHA-256 digest of each packaged source file except itself. The separate `dist/SHA256SUMS.txt` covers the whole installable ZIP, including the manifest. The builder uses fixed ZIP metadata, sorted paths and uncompressed entries for reproducibility. For release steps see [PUBLISHING.md](PUBLISHING.md).

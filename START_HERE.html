@@ -1,1 +1,54 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drama 3 Audio Studio — start here</title><style>body{font:16px/1.7 system-ui,sans-serif;background:#111217;color:#eeecf5;max-width:900px;margin:0 auto;padding:36px 24px}h1{font-size:34px;line-height:1.2}h2{font-size:21px;color:#c5b5ff}a{color:#c5b5ff}section{background:#1d1e26;border:1px solid #363641;border-radius:12px;margin:20px 0;padding:18px 24px}code{background:#111217;color:#d0c2ff;padding:3px 5px;border-radius:4px;overflow-wrap:anywhere}img{width:100%;height:auto;border:1px solid #363641;border-radius:10px}.small{font-size:13px;color:#a7a5b4}</style><p class="small">DRAMA 3 AUDIO STUDIO · PUBLIC RELEASE 0.1.0</p><h1>Start with the README.</h1><p>This is a local browser frontend for ComfyUI and the separate Drama 3 engine. The complete installation guide, model links, first test, troubleshooting, and hardware requirements are in <a href="README.md">README.md</a>. Read it on the GitHub repository page or open the file in a text editor.</p><img src="docs/images/audio-studio.png" alt="Drama 3 Audio Studio frontend screenshot"><section><h2>Hardware before downloads</h2><p>The node author lists approximately 32 GB system RAM for W4, 40 GB for W6, or 48 GB for FP8/INT8, with an NVIDIA GPU baseline of 8 GB VRAM for experts in RAM. These estimates do not guarantee success. A real RTX 5080/32 GB test needed a memory workaround and reached 98% system RAM usage.</p><p>Our practical regular-use target is 64 GB RAM. That is a project recommendation, not a changed upstream minimum. See the source links and full qualifications near the end of README.</p></section><section><h2>Install order</h2><ol><li>Install or locate your working <a href="https://www.comfy.org/download">ComfyUI</a> installation.</li><li>Stop ComfyUI and copy the separate <a href="https://github.com/PedroMarinhoDev/ComfyUI-Drama3">ComfyUI-Drama3 engine</a> into its <code>custom_nodes</code> folder.</li><li>Copy this whole folder, renamed <code>drama3_audio_studio</code>, into the same <code>custom_nodes</code> folder. Its <code>__init__.py</code>, <code>web</code>, and <code>extension</code> must be directly inside that folder.</li><li>Download one compatible <a href="https://huggingface.co/PedroMarinhoDev/Drama-3-ComfyUI/tree/main">model</a> into <code>models/diffusion_models</code> and its codec into <code>models/vae</code>. Optional Qwen ASR files go in <code>models/asr</code>.</li><li>Restart ComfyUI, leave it running, refresh its browser tab, then choose <strong>Extensions → Open Audio Studio</strong>.</li></ol></section><section><h2>First test</h2><p>Choose Solo, upload a clean reference clip, choose a typed transcript, and enter exactly what the recording says. Write one short test sentence. Select your model and codec. Start with experts in RAM, expert cache 1 GB, and second GPU none. Click Generate once.</p><p>If loading fails at <code>pin_memory=True</code>, README describes the existing ComfyUI flag <code>--disable-pinned-memory</code> and how to add it in Desktop Startup Args. This may reduce performance and does not remove the model’s RAM requirements.</p></section><p>Preparing to publish this source? Read <a href="PUBLISHING.md">PUBLISHING.md</a>. Built with Fish Audio. Frontend code: GPL-3.0-or-later; external model licenses remain separate.</p></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start here · Drama 3 Audio Studio v1.1.0</title>
+<style>
+:root{color-scheme:dark}body{font:16px/1.65 system-ui,sans-serif;background:#111217;color:#eeecf5;max-width:800px;margin:auto;padding:36px 22px}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.035em;line-height:1.06;margin:.45em 0}
+h2{font-size:22px;line-height:1.3;color:#d3c6ff;margin-top:0}
+a{color:#d3c6ff;text-underline-offset:3px}a:hover{color:white}
+section{background:#1d1e26;border:1px solid #363641;border-radius:14px;margin:24px 0;padding:24px}
+code{background:#111217;color:#dfd4ff;padding:.1em .3em;border-radius:5px;overflow-wrap:anywhere}
+img{width:100%;height:auto;display:block;border:1px solid #363641;border-radius:10px}
+.small,figcaption{font-size:14px;color:#bebdcb}figure{margin:24px 0}figcaption{margin-top:6px}section>:last-child{margin-bottom:0}
+li+li{margin-top:9px}ol{padding-left:1.25em}nav{display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+<p class="small">COMFYUI &nbsp; / &nbsp; FISH AUDIO &nbsp; / &nbsp; v1.1.0</p>
+<h1>Drama 3 Audio Studio</h1>
+<p>Record a solo line or a conversation on your own machine. This page is the installation guide. Launch Studio from a running ComfyUI instance.</p>
+<nav><a href="README.md">Full guide</a><a href="RELEASE_NOTES.md">What changed</a><a href="docs/SOURCES.md">Sources and versions</a></nav>
+</header>
+<main>
+<section>
+<h2>Check your hardware first</h2>
+<p>For the smallest W4A8 model, the node author lists about 32 GB of system RAM, an NVIDIA GPU with at least 8 GB of VRAM and ComfyUI 0.40 or newer. The model and codec alone take about 26.2 GB on disk. An earlier Windows test used 98% of available RAM on a 32 GB PC. Review the memory table in the <a href="README.md">full guide</a> before downloading.</p>
+</section>
+<section>
+<h2>Install on the same instance</h2>
+<ol>
+<li>Locate your working <a href="https://www.comfy.org/download">ComfyUI</a> installation. If upgrading, export your project. Stop the server.</li>
+<li>Install or update the separate <a href="https://github.com/PedroMarinhoDev/ComfyUI-Drama3">ComfyUI-Drama3 engine</a> under <code>custom_nodes</code> before using the newer weights.</li>
+<li>Place the complete <code>drama3_audio_studio</code> folder beside the engine. Check for <code>custom_nodes/drama3_audio_studio/__init__.py</code>. Keep older copies outside <code>custom_nodes</code>.</li>
+<li>Download one <a href="https://huggingface.co/PedroMarinhoDev/Drama-3-ComfyUI/tree/main">converted model</a> into <code>models/diffusion_models</code> and the Drama 3 codec into <code>models/vae</code>. Optional <a href="https://huggingface.co/PedroMarinhoDev/Qwen3-ASR-ComfyUI/tree/main">Qwen3-ASR weights</a> go in <code>models/asr</code>.</li>
+<li>Restart ComfyUI and refresh the browser. Choose <strong>Extensions → Open Audio Studio</strong> or append <code>/drama3-audio-studio</code> to your instance address.</li>
+</ol>
+</section>
+<section>
+<h2>Record your first take</h2>
+<p>Choose <strong>Solo</strong> and upload a short, clear clip you have permission to use. Choose <strong>Type or edit transcript</strong> and enter the exact words you hear. Replace the script with one new sentence.</p>
+<p>Select <strong>Low memory</strong> under <strong>Models &amp; generation settings</strong>. Check the W4A8 model and codec. Choose FLAC and one take. Click <strong>Generate audio</strong> once, wait for the job to finish, then listen and download.</p>
+<p>If pinned memory fails, turn off <strong>Pin experts in system memory</strong> and set voice guidance to zero. The current engine controls expert pinning directly. The older startup flag workaround applies to earlier versions described in the full guide.</p>
+</section>
+<figure>
+<img src="docs/images/audio-studio.png" alt="Reference upload, script and recording controls in an earlier Studio build">
+<figcaption>Original Windows test session. This version adds transcript editing, line retakes and A/B comparison.</figcaption>
+</figure>
+</main>
+<footer class="small">Built with Fish Audio. <a href="LICENSE">GPL-3.0-or-later</a> frontend · <a href="THIRD_PARTY_NOTICES.md">External components</a> · <a href="PUBLISHING.md">Publishing guide</a></footer>
+</body>
+</html>

@@ -1,68 +1,53 @@
-"""Build the installable public source archive using only standard-library tools."""
+"""Build the installable source ZIP and its SHA-256 checksum."""
 from __future__ import annotations
 
+import argparse
 import hashlib
-import json
+import io
 import zipfile
-from pathlib import Path
 
-from check_release import ROOT, REQUIRED, validate
+from check_release import ROOT, VERSION, checked_files
 
-# Explicit allowlist: personal/local files elsewhere in the checkout are never swept into a release.
-FILES = (
-    '.gitignore', '.gitattributes', 'README.md', 'LICENSE', 'NOTICE',
-    'THIRD_PARTY_NOTICES.md', 'START_HERE.html', 'CHANGELOG.md', 'RELEASE_NOTES.md',
-    'RELEASE_CHECKS.md', 'PUBLISHING.md', 'CONTRIBUTING.md', 'package.json',
-    'Open_Audio_Studio.url', '__init__.py',
-)
-DIRECTORIES = ('web', 'extension', 'docs', 'examples', 'tests', 'scripts', '.github')
+PREFIX = 'drama3_audio_studio/'
+ARCHIVE = f'Drama3_Audio_Studio-v{VERSION}.zip'
 
 
-def source_files() -> list[Path]:
-    selected = [ROOT / name for name in FILES]
-    for name in DIRECTORIES:
-        selected.extend(path for path in (ROOT / name).rglob('*')
-                        if path.is_file() and '__pycache__' not in path.parts
-                        and path.suffix not in {'.pyc', '.pyo'})
-    for path in selected:
-        if path.is_symlink():
-            raise ValueError('Symlinks are not part of the source release: ' + str(path))
-    return sorted(set(selected), key=lambda path: path.relative_to(ROOT).as_posix())
+def build(files: dict[str, bytes]) -> bytes:
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, 'w') as bundle:
+        for name, data in sorted(files.items()):
+            # Use a fixed time, Unix mode and no compression to avoid platform/zlib drift.
+            info = zipfile.ZipInfo(PREFIX + name, date_time=(2026, 12, 30, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            info.compress_type = zipfile.ZIP_STORED
+            bundle.writestr(info, data)
+    with zipfile.ZipFile(stream) as bundle:
+        if bundle.testzip() is not None or bundle.namelist() != [PREFIX + k for k in sorted(files)]:
+            raise SystemExit('Archive integrity failure')
+        for name, data in files.items():
+            if bundle.read(PREFIX + name) != data:
+                raise SystemExit(f'Archive member mismatch: {name}')
+    return stream.getvalue()
 
 
 def main() -> None:
-    problems = validate()
-    if problems:
-        raise SystemExit('\n'.join(problems))
-    paths = source_files()
-    included = {path.relative_to(ROOT).as_posix() for path in paths}
-    missing = set(REQUIRED) - included
-    if missing:
-        raise SystemExit('Required paths omitted from archive allowlist: ' + ', '.join(sorted(missing)))
-    manifest = {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
-    out = ROOT / 'dist'
-    out.mkdir(exist_ok=True)
-    archive = out / 'Drama3_Audio_Studio_GitHub_Release_v0.1.0.zip'
-    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
-        for path in paths:
-            info = zipfile.ZipInfo('drama3_audio_studio/' + path.relative_to(ROOT).as_posix(), (2026, 10, 21, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            bundle.writestr(info, path.read_bytes())
-        info = zipfile.ZipInfo('drama3_audio_studio/RELEASE_MANIFEST.json', (2026, 10, 21, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        info.external_attr = 0o100644 << 16
-        bundle.writestr(info, json.dumps({'version': '0.1.0', 'hash_algorithm': 'SHA-256', 'files': manifest}, indent=2) + '\n')
-    with zipfile.ZipFile(archive) as bundle:
-        if bundle.testzip() is not None:
-            raise SystemExit('Archive integrity failure')
-        for relative, digest in manifest.items():
-            actual = hashlib.sha256(bundle.read('drama3_audio_studio/' + relative)).hexdigest()
-            if actual != digest:
-                raise SystemExit('Archive member mismatch: ' + relative)
-    print(archive)
-    print(f'{len(paths)} source files plus manifest; {archive.stat().st_size} bytes')
-    print('Archive SHA-256: ' + hashlib.sha256(archive.read_bytes()).hexdigest())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--update-manifest', action='store_true',
+                        help='Refresh RELEASE_MANIFEST.json after reviewing source changes')
+    args = parser.parse_args()
+    files = checked_files(update_manifest=args.update_manifest)
+    archive = build(files)
+    digest = hashlib.sha256(archive).hexdigest()
+    output = ROOT / 'dist'
+    output.mkdir(exist_ok=True)
+    for name, data in ((ARCHIVE, archive), ('SHA256SUMS.txt', f'{digest}  {ARCHIVE}\n'.encode('ascii'))):
+        path = output / name
+        if path.resolve() != path:
+            raise SystemExit(f'Linked output path: {name}')
+        path.write_bytes(data)
+    print(f'Created {ARCHIVE} with {len(files)} files and {len(archive)} bytes')
+    print(f'SHA256 {digest}')
 
 
 if __name__ == '__main__':

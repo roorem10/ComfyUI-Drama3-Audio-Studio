@@ -1,27 +1,29 @@
-# Release checks — 0.1.0
+# Verification guide for v1.1.0
 
-Checks for this public preservation package were performed on October 21, 2026. This report distinguishes source/distribution checks from actual model execution.
+## Automated checks
 
-## Source/distribution checks
+Follow the [developer commands](CONTRIBUTING.md#run-tests) on a clean copy. The [Studio checks workflow](.github/workflows/checks.yml) covers pushes to `main`, version tags beginning with `v`, pull requests and manual runs.
 
-- The 13 existing graph-compiler tests cover Solo/Dialogue wiring, old/current ASR schema inputs, typed transcripts without ASR, mixed transcript modes, saved voices, optional save outputs, and validation failures.
-- Four HTTP integration tests exercise the real Python page/asset handlers with only ComfyUI's route registry stubbed. They check page aliases, allowed assets, access rejection for arbitrary file names, and the absence of an extra generation endpoint.
-- JavaScript parser checks cover the frontend, compiler, and menu extension. Python source is parsed without importing a real model runtime.
-- Release validation checks repository-root layout, README's screenshot path, other relative Markdown links, JSON metadata, and exclusion of local context markers and model/audio binaries.
-- ZIP creation validates every archived source member against its SHA-256 manifest and runs the archive's CRC check.
+| Check | What it exercises |
+| --- | --- |
+| JavaScript syntax and graph tests | Frontend parsing and graph construction against fixture node definitions |
+| Python route tests | HTTP responses, page aliases, asset allowlist and rejected paths, using a substitute ComfyUI route registry |
+| Source and manifest validation | Required files, relative links, workflow copies, version metadata and SHA-256 digests |
+| Packaging | ZIP member contents and CRCs, checksum of the ZIP and verification of the extracted copy |
 
-These checks do not execute GPU inference. See the real-world notes in README and docs/SOURCES.md. The original tester confirmed a menu launch and successful single-voice generation after disabling pinned memory. A frontend screenshot was supplied. Automated browser visual QA was not completed in the preparation environment.
+Check both GitHub Actions results on the exact release commit. A local test result cannot establish a hosted run’s outcome.
 
-## Reproduce
+The separate [Chromium test](CONTRIBUTING.md#optional-browser-test) exercises the UI with a simulated ComfyUI server. It runs independently of the GitHub Actions jobs.
 
-```bash
-node --test tests/graph.test.cjs
-python tests/routes.test.py
-python scripts/check_release.py
-python scripts/build_release.py
-```
+## Manual checks with the engine installed
 
-Runtime versions used for these source checks are recorded below by the preparation process. They are not the unknown runtime versions from the owner's Windows inference environment.
+1. Install the release in a clean add-on folder. Start ComfyUI, open **Extensions → Open Audio Studio** and generate a single short FLAC file using a typed transcript. Check the downloaded file in a player.
+2. With Qwen3-ASR available, preview a transcript, edit it and confirm the correction reaches the generated take. Try a saved voice and two named speakers. Test one line, then the full dialogue.
+3. Generate two takes with different seeds. Compare A and B, then test each output format offered by the host. Check that reference duration and waveform appear for a supported WAV file.
+4. Export a project and reopen it. Remove a reference from a disposable test setup and verify that another voice cannot be silently substituted. Repeat with a missing model and codec.
+5. Disconnect the server, recheck, edit the script and reconnect. Verify the draft survives. Test backup restoration and recovery of a submitted job after a refresh. Confirm that remaining takes are not automatically submitted after refreshing.
+6. Review the exported diagnostics for private information. Test the presets within your hardware limits and confirm the current and legacy pinned-memory instructions match the installed loader.
 
-- Python: `3.12.14`
-- Node.js: `v24.19.0`
+## Scope
+
+The original Windows session confirmed a menu launch and one solo generation on an earlier build. Its screenshot and memory reading are historical. The automated suite does not establish GPU compatibility, output quality, transcription accuracy, correct playback in every browser or voice resemblance. Record actual runtime versions and hardware with any new live test results.

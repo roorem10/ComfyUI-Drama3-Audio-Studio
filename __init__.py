@@ -1,5 +1,5 @@
 """Local browser frontend for Drama 3 in ComfyUI. SPDX-License-Identifier: GPL-3.0-or-later."""
-__version__ = "0.1.0"
+__version__ = "1.1.0"
 from pathlib import Path
 from aiohttp import web
 from server import PromptServer
@@ -15,7 +15,7 @@ async def studio_page(request):
 @routes.get('/drama3-audio-studio/assets/{name}')
 async def studio_asset(request):
     name = request.match_info['name']
-    if name not in {'style.css', 'app.js', 'graph.js', 'workflow.json'}:
+    if name not in {'style.css', 'studio.css', 'studio.js', 'app.js', 'graph.js', 'workflow.json'}:
         raise web.HTTPNotFound()
     return web.FileResponse(ROOT / name, headers={'Cache-Control': 'no-cache'})
 

@@ -1,0 +1,2 @@
+# Development only. ComfyUI supplies aiohttp at runtime.
+aiohttp>=3.10,<4

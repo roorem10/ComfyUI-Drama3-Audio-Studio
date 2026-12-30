@@ -1,0 +1,1112 @@
+{
+  "id": "04ac5bd1-7b1e-4339-a62e-b2094ca0570f",
+  "revision": 0,
+  "last_node_id": 33,
+  "last_link_id": 19,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -565,
+        72
+      ],
+      "size": [
+        485,
+        620
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## Drama 3 Audio Studio 1.1.0\n### Two speakers with automatic transcription\n\n**Before queueing** install [ComfyUI-Drama3](https://github.com/PedroMarinhoDev/ComfyUI-Drama3) and use a recent ComfyUI with Save Audio (Advanced).\n\n1. Choose the model, codec and Qwen3-ASR model in the first group. This example expects W4A8, the Drama 3 codec and Qwen3-ASR 0.6B. See the Studio README for download links and hardware requirements.\n2. Replace both placeholder WAV names with reference recordings. Use only voices you have permission to use.\n3. Write one line per speaker. Voice A uses `<|speaker:0|>` and Voice B uses `<|speaker:1|>`.\n4. Run the workflow to save a FLAC under `output/drama3`.\n\nThe node calculates a frame limit for each chunk when **max_frames** is 0. This example leaves **pin_experts** off and uses a 1 GB expert cache. If a loader lacks those inputs, check the installed version.\n\n**Built with Fish Audio.** Model use is subject to the Fish Audio Community License."
+      ],
+      "widgets_values_named": {
+        "text": "## Drama 3 Audio Studio 1.1.0\n### Two speakers with automatic transcription\n\n**Before queueing** install [ComfyUI-Drama3](https://github.com/PedroMarinhoDev/ComfyUI-Drama3) and use a recent ComfyUI with Save Audio (Advanced).\n\n1. Choose the model, codec and Qwen3-ASR model in the first group. This example expects W4A8, the Drama 3 codec and Qwen3-ASR 0.6B. See the Studio README for download links and hardware requirements.\n2. Replace both placeholder WAV names with reference recordings. Use only voices you have permission to use.\n3. Write one line per speaker. Voice A uses `<|speaker:0|>` and Voice B uses `<|speaker:1|>`.\n4. Run the workflow to save a FLAC under `output/drama3`.\n\nThe node calculates a frame limit for each chunk when **max_frames** is 0. This example leaves **pin_experts** off and uses a 1 GB expert cache. If a loader lacks those inputs, check the installed version.\n\n**Built with Fish Audio.** Model use is subject to the Fish Audio Community License."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "Drama3Loader",
+      "pos": [
+        30,
+        90
+      ],
+      "size": [
+        360,
+        192
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "Model file",
+          "localized_name": "model_name",
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "experts",
+          "name": "experts",
+          "type": "COMBO",
+          "widget": {
+            "name": "experts"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "expert_cache_gb",
+          "name": "expert_cache_gb",
+          "type": "FLOAT",
+          "widget": {
+            "name": "expert_cache_gb"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "second_gpu",
+          "name": "second_gpu",
+          "type": "COMBO",
+          "widget": {
+            "name": "second_gpu"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "split_layer",
+          "name": "split_layer",
+          "type": "INT",
+          "widget": {
+            "name": "split_layer"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "pin_experts",
+          "name": "pin_experts",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "pin_experts"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "DRAMA3_MODEL",
+          "name": "DRAMA3_MODEL",
+          "type": "DRAMA3_MODEL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Drama3Loader"
+      },
+      "widgets_values": [
+        "drama3_w4a8experts_bf16.safetensors",
+        "in RAM",
+        1,
+        "none",
+        0,
+        false
+      ],
+      "widgets_values_named": {
+        "model_name": "drama3_w4a8experts_bf16.safetensors",
+        "experts": "in RAM",
+        "expert_cache_gb": 1,
+        "second_gpu": "none",
+        "split_layer": 0,
+        "pin_experts": false
+      }
+    },
+    {
+      "id": 3,
+      "type": "Drama3CodecLoader",
+      "pos": [
+        30,
+        351
+      ],
+      "size": [
+        360,
+        74
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "codec_name",
+          "name": "codec_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "codec_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "DRAMA3_CODEC",
+          "name": "DRAMA3_CODEC",
+          "type": "DRAMA3_CODEC",
+          "links": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Drama3CodecLoader"
+      },
+      "widgets_values": [
+        "drama3_codec.safetensors"
+      ],
+      "widgets_values_named": {
+        "codec_name": "drama3_codec.safetensors"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Qwen3ASRLoader",
+      "pos": [
+        30,
+        496
+      ],
+      "size": [
+        360,
+        74
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model_name",
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "QWEN3_ASR_MODEL",
+          "name": "QWEN3_ASR_MODEL",
+          "type": "QWEN3_ASR_MODEL",
+          "links": [
+            5,
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Qwen3ASRLoader"
+      },
+      "widgets_values": [
+        "qwen3_asr_0.6b_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "model_name": "qwen3_asr_0.6b_bf16.safetensors"
+      }
+    },
+    {
+      "id": 10,
+      "type": "LoadAudio",
+      "pos": [
+        515,
+        93
+      ],
+      "size": [
+        334,
+        173
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "Voice A (speaker 0)",
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "AUDIOUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "AUDIO",
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            7,
+            8
+          ]
+        }
+      ],
+      "title": "Voice A · speaker 0",
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "replace_voice_a.wav",
+        ""
+      ],
+      "widgets_values_named": {
+        "audio": "replace_voice_a.wav",
+        "upload": ""
+      }
+    },
+    {
+      "id": 11,
+      "type": "Qwen3ASRTranscribe",
+      "pos": [
+        902,
+        93
+      ],
+      "size": [
+        364,
+        186
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "QWEN3_ASR_MODEL",
+          "link": 5
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 7
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "context",
+          "name": "context",
+          "type": "STRING",
+          "widget": {
+            "name": "context"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_new_tokens",
+          "name": "max_new_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_new_tokens"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            9
+          ]
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Transcribe Voice A",
+      "properties": {
+        "Node name for S&R": "Qwen3ASRTranscribe"
+      },
+      "widgets_values": [
+        "auto",
+        "",
+        4096
+      ],
+      "widgets_values_named": {
+        "language": "auto",
+        "context": "",
+        "max_new_tokens": 4096
+      }
+    },
+    {
+      "id": 12,
+      "type": "Drama3EncodeVoice",
+      "pos": [
+        1320,
+        93
+      ],
+      "size": [
+        365,
+        170
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "type": "DRAMA3_CODEC",
+          "link": 2
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 8
+        },
+        {
+          "localized_name": "transcript",
+          "name": "transcript",
+          "type": "STRING",
+          "widget": {
+            "name": "transcript"
+          },
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "DRAMA3_VOICE",
+          "name": "DRAMA3_VOICE",
+          "type": "DRAMA3_VOICE",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "title": "Encode Voice A",
+      "properties": {
+        "Node name for S&R": "Drama3EncodeVoice"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "transcript": ""
+      }
+    },
+    {
+      "id": 20,
+      "type": "LoadAudio",
+      "pos": [
+        515,
+        483
+      ],
+      "size": [
+        334,
+        173
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "Voice B (speaker 1)",
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "AUDIOUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "AUDIO",
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            12,
+            13
+          ]
+        }
+      ],
+      "title": "Voice B · speaker 1",
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "replace_voice_b.wav",
+        ""
+      ],
+      "widgets_values_named": {
+        "audio": "replace_voice_b.wav",
+        "upload": ""
+      }
+    },
+    {
+      "id": 21,
+      "type": "Qwen3ASRTranscribe",
+      "pos": [
+        902,
+        483
+      ],
+      "size": [
+        364,
+        186
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "QWEN3_ASR_MODEL",
+          "link": 6
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 12
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "context",
+          "name": "context",
+          "type": "STRING",
+          "widget": {
+            "name": "context"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_new_tokens",
+          "name": "max_new_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_new_tokens"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            14
+          ]
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Transcribe Voice B",
+      "properties": {
+        "Node name for S&R": "Qwen3ASRTranscribe"
+      },
+      "widgets_values": [
+        "auto",
+        "",
+        4096
+      ],
+      "widgets_values_named": {
+        "language": "auto",
+        "context": "",
+        "max_new_tokens": 4096
+      }
+    },
+    {
+      "id": 22,
+      "type": "Drama3EncodeVoice",
+      "pos": [
+        1320,
+        483
+      ],
+      "size": [
+        365,
+        170
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "type": "DRAMA3_CODEC",
+          "link": 3
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 13
+        },
+        {
+          "localized_name": "transcript",
+          "name": "transcript",
+          "type": "STRING",
+          "widget": {
+            "name": "transcript"
+          },
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "DRAMA3_VOICE",
+          "name": "DRAMA3_VOICE",
+          "type": "DRAMA3_VOICE",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "Encode Voice B",
+      "properties": {
+        "Node name for S&R": "Drama3EncodeVoice"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "transcript": ""
+      }
+    },
+    {
+      "id": 30,
+      "type": "Drama3Generate",
+      "pos": [
+        1810,
+        90
+      ],
+      "size": [
+        420,
+        507
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "DRAMA3_MODEL",
+          "link": 1
+        },
+        {
+          "localized_name": "voice0",
+          "name": "voices.voice0",
+          "shape": 7,
+          "type": "DRAMA3_VOICE",
+          "link": 10
+        },
+        {
+          "localized_name": "voice1",
+          "name": "voices.voice1",
+          "shape": 7,
+          "type": "DRAMA3_VOICE",
+          "link": 15
+        },
+        {
+          "localized_name": "voice2",
+          "name": "voices.voice2",
+          "shape": 7,
+          "type": "DRAMA3_VOICE",
+          "link": null
+        },
+        {
+          "label": "Script",
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "label": "Seed",
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "label": "Temperature",
+          "localized_name": "temperature",
+          "name": "temperature",
+          "type": "FLOAT",
+          "widget": {
+            "name": "temperature"
+          },
+          "link": null
+        },
+        {
+          "label": "Top p",
+          "localized_name": "top_p",
+          "name": "top_p",
+          "type": "FLOAT",
+          "widget": {
+            "name": "top_p"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "top_k",
+          "name": "top_k",
+          "type": "INT",
+          "widget": {
+            "name": "top_k"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_frames",
+          "name": "max_frames",
+          "type": "INT",
+          "widget": {
+            "name": "max_frames"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "split_long_text",
+          "name": "split_long_text",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "split_long_text"
+          },
+          "link": null
+        },
+        {
+          "label": "Dialogue mode",
+          "localized_name": "speakers",
+          "name": "speakers",
+          "type": "COMBO",
+          "widget": {
+            "name": "speakers"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "voice_guidance",
+          "name": "voice_guidance",
+          "type": "FLOAT",
+          "widget": {
+            "name": "voice_guidance"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "DRAMA3_CODES",
+          "name": "DRAMA3_CODES",
+          "type": "DRAMA3_CODES",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Drama3Generate"
+      },
+      "widgets_values": [
+        "<|speaker:0|> Is this seat taken?\n<|speaker:1|> [laughs] Only by my bag. Here, let me move it.",
+        47,
+        "randomize",
+        1,
+        0.9,
+        0,
+        0,
+        true,
+        "one take per line",
+        0.0
+      ],
+      "widgets_values_named": {
+        "text": "<|speaker:0|> Is this seat taken?\n<|speaker:1|> [laughs] Only by my bag. Here, let me move it.",
+        "seed": 47,
+        "control_after_generate": "randomize",
+        "temperature": 1,
+        "top_p": 0.9,
+        "top_k": 0,
+        "max_frames": 0,
+        "split_long_text": true,
+        "speakers": "one take per line",
+        "voice_guidance": 0.0
+      }
+    },
+    {
+      "id": 31,
+      "type": "Drama3Decode",
+      "pos": [
+        2305,
+        90
+      ],
+      "size": [
+        360,
+        106
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "type": "DRAMA3_CODEC",
+          "link": 4
+        },
+        {
+          "localized_name": "codes",
+          "name": "codes",
+          "type": "DRAMA3_CODES",
+          "link": 17
+        },
+        {
+          "label": "Trim long pauses",
+          "localized_name": "shorten_long_pauses",
+          "name": "shorten_long_pauses",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "shorten_long_pauses"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "AUDIO",
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Drama3Decode"
+      },
+      "widgets_values": [
+        true
+      ],
+      "widgets_values_named": {
+        "shorten_long_pauses": true
+      }
+    },
+    {
+      "id": 33,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        2305,
+        301
+      ],
+      "size": [
+        360,
+        220
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioAdvanced"
+      },
+      "widgets_values": [
+        "drama3/dialogue",
+        "flac"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "drama3/dialogue",
+        "format": "flac"
+      }
+    }
+  ],
+  "links": [
+    [
+      2,
+      3,
+      0,
+      12,
+      0,
+      "DRAMA3_CODEC"
+    ],
+    [
+      3,
+      3,
+      0,
+      22,
+      0,
+      "DRAMA3_CODEC"
+    ],
+    [
+      4,
+      3,
+      0,
+      31,
+      0,
+      "DRAMA3_CODEC"
+    ],
+    [
+      8,
+      10,
+      0,
+      12,
+      1,
+      "AUDIO"
+    ],
+    [
+      9,
+      11,
+      0,
+      12,
+      2,
+      "STRING"
+    ],
+    [
+      13,
+      20,
+      0,
+      22,
+      1,
+      "AUDIO"
+    ],
+    [
+      14,
+      21,
+      0,
+      22,
+      2,
+      "STRING"
+    ],
+    [
+      17,
+      30,
+      0,
+      31,
+      1,
+      "DRAMA3_CODES"
+    ],
+    [
+      19,
+      31,
+      0,
+      33,
+      0,
+      "AUDIO"
+    ],
+    [
+      5,
+      4,
+      0,
+      11,
+      0,
+      "QWEN3_ASR_MODEL"
+    ],
+    [
+      7,
+      10,
+      0,
+      11,
+      1,
+      "AUDIO"
+    ],
+    [
+      6,
+      4,
+      0,
+      21,
+      0,
+      "QWEN3_ASR_MODEL"
+    ],
+    [
+      12,
+      20,
+      0,
+      21,
+      1,
+      "AUDIO"
+    ],
+    [
+      1,
+      2,
+      0,
+      30,
+      0,
+      "DRAMA3_MODEL"
+    ],
+    [
+      10,
+      12,
+      0,
+      30,
+      1,
+      "DRAMA3_VOICE"
+    ],
+    [
+      15,
+      22,
+      0,
+      30,
+      2,
+      "DRAMA3_VOICE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   Models",
+      "bounding": [
+        0,
+        0,
+        420,
+        630
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   Voice A  ·  speaker 0",
+      "bounding": [
+        485,
+        0,
+        1230,
+        325
+      ],
+      "color": "#508368",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03   Voice B  ·  speaker 1",
+      "bounding": [
+        485,
+        390,
+        1230,
+        325
+      ],
+      "color": "#af7727",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04   Dialogue and output",
+      "bounding": [
+        1780,
+        0,
+        915,
+        700
+      ],
+      "color": "#725ba3",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.38,
+      "offset": [
+        667,
+        211
+      ]
+    }
+  },
+  "version": 0.4
+}
